@@ -31,6 +31,20 @@ public partial class AnaForm : Form
     /// <summary>Sonuç kutusu değişince ilgili butonları günceller.</summary>
     private void txtSonuc_TextChanged(object? sender, EventArgs e) => SonucButonlariniGuncelle();
 
+    /// <summary>Durum çubuğundaki metin.</summary>
+    public string DurumMetni => lblDurum.Text ?? string.Empty;
+
+    /// <summary>Sonuç kutusundaki çeviri.</summary>
+    public string SonucMetni => txtSonuc.Text;
+
+    /// <summary>Dilleri ve kaynak metni programatik olarak ayarlar (ekran görüntüsü modu için).</summary>
+    public void SenaryoHazirla(string kaynakDilKodu, string hedefDilKodu, string metin)
+    {
+        cmbKaynakDil.SelectedItem = Dil.KoddanBul(kaynakDilKodu);
+        cmbHedefDil.SelectedItem = Dil.KoddanBul(hedefDilKodu);
+        txtKaynakMetin.Text = metin;
+    }
+
     /// <summary>Hazır dil listesini iki ComboBox'a yükler (varsayılan: Türkçe → İngilizce).</summary>
     private void DilleriDoldur()
     {

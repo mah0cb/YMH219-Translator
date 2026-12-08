@@ -1,0 +1,56 @@
+name: Derleme ve ekran görüntüleri
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v5
+
+      - name: .NET 10 SDK kur
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: SDK sürümü
+        run: dotnet --version
+
+      - name: Paketleri geri yükle
+        run: dotnet restore YMH219-Translator.sln
+
+      - name: Derle
+        run: dotnet build YMH219-Translator.sln -c Release --no-restore
+
+      - name: Ekran görüntüsü 01 (gerçek çeviriler)
+        shell: pwsh
+        run: |
+          $exe = "Translator.App/bin/Release/net10.0-windows/Translator.App.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--ekran-goruntusu', "$PWD/ekran" -Wait -PassThru
+          Get-Content "$PWD/ekran/ekran-goruntusu-gunlugu.txt" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Ekran görüntüsü modu $($p.ExitCode) koduyla bitti." }
+
+      - name: Ekran görüntüsü 02 (bağlantı hatası)
+        shell: pwsh
+        env:
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $exe = "Translator.App/bin/Release/net10.0-windows/Translator.App.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--ekran-goruntusu-hata', "$PWD/ekran" -Wait -PassThru
+          Get-Content "$PWD/ekran/ekran-goruntusu-gunlugu.txt" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Hata ekranı modu $($p.ExitCode) koduyla bitti." }
+
+      - name: Ekran görüntülerini yükle
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: ekran-goruntuleri
+          path: ekran/
+          if-no-files-found: warn

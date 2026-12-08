@@ -3,9 +3,12 @@ namespace Translator.App;
 /// <summary>Uygulamanın giriş noktası.</summary>
 internal static class Program
 {
-    /// <summary>Uygulamayı başlatır.</summary>
+    /// <summary>
+    /// Uygulamayı başlatır. Argümansız normal açılır; <c>--ekran-goruntusu</c> /
+    /// <c>--ekran-goruntusu-hata</c> argümanları yalnızca otomatik ekran görüntüsü içindir.
+    /// </summary>
     [STAThread]
-    private static void Main()
+    private static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
 
@@ -15,6 +18,9 @@ internal static class Program
             MessageBox.Show("Beklenmeyen bir hata oluştu, ancak uygulama çalışmaya devam ediyor.\n\n" + e.Exception.Message,
                 "YMH219 Çevirmen", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-        Application.Run(new AnaForm());
+        var form = new AnaForm();
+        EkranGoruntusuModu.Baglan(args, form);
+        Application.Run(form);
+        return Environment.ExitCode;
     }
 }
