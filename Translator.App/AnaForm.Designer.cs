@@ -16,6 +16,15 @@ partial class AnaForm
     private TextBox txtSonuc = null!;
     private Button btnCevir = null!;
     private ProgressBar prgIstek = null!;
+    private Label lblGecmis = null!;
+    private ListView lvGecmis = null!;
+    private ColumnHeader colZaman = null!;
+    private ColumnHeader colYon = null!;
+    private ColumnHeader colMetin = null!;
+    private ColumnHeader colCeviri = null!;
+    private Button btnGecmisiKaydet = null!;
+    private Button btnGecmisiTemizle = null!;
+    private SaveFileDialog dlgGecmisKaydet = null!;
     private StatusStrip stsDurum = null!;
     private ToolStripStatusLabel lblDurum = null!;
 
@@ -42,6 +51,15 @@ partial class AnaForm
         txtSonuc = new TextBox();
         btnCevir = new Button();
         prgIstek = new ProgressBar();
+        lblGecmis = new Label();
+        lvGecmis = new ListView();
+        colZaman = new ColumnHeader();
+        colYon = new ColumnHeader();
+        colMetin = new ColumnHeader();
+        colCeviri = new ColumnHeader();
+        btnGecmisiKaydet = new Button();
+        btnGecmisiTemizle = new Button();
+        dlgGecmisKaydet = new SaveFileDialog();
         stsDurum = new StatusStrip();
         lblDurum = new ToolStripStatusLabel();
         stsDurum.SuspendLayout();
@@ -120,6 +138,58 @@ partial class AnaForm
         prgIstek.Style = ProgressBarStyle.Marquee;
         prgIstek.Visible = false;
 
+        // lblGecmis
+        lblGecmis.AutoSize = true;
+        lblGecmis.Location = new Point(12, 372);
+        lblGecmis.Name = "lblGecmis";
+        lblGecmis.Text = "Çeviri geçmişi (yüklemek için çift tıklayın):";
+
+        // lvGecmis
+        colZaman.Text = "Zaman";
+        colZaman.Width = 80;
+        colYon.Text = "Yön";
+        colYon.Width = 70;
+        colMetin.Text = "Metin";
+        colMetin.Width = 355;
+        colCeviri.Text = "Çeviri";
+        colCeviri.Width = 365;
+        lvGecmis.Columns.AddRange(new ColumnHeader[] { colZaman, colYon, colMetin, colCeviri });
+        lvGecmis.FullRowSelect = true;
+        lvGecmis.GridLines = true;
+        lvGecmis.HeaderStyle = ColumnHeaderStyle.Nonclickable;
+        lvGecmis.Location = new Point(12, 394);
+        lvGecmis.MultiSelect = false;
+        lvGecmis.Name = "lvGecmis";
+        lvGecmis.Size = new Size(876, 190);
+        lvGecmis.TabIndex = 10;
+        lvGecmis.UseCompatibleStateImageBehavior = false;
+        lvGecmis.View = View.Details;
+        lvGecmis.DoubleClick += lvGecmis_DoubleClick;
+
+        // btnGecmisiKaydet
+        btnGecmisiKaydet.Location = new Point(628, 592);
+        btnGecmisiKaydet.Name = "btnGecmisiKaydet";
+        btnGecmisiKaydet.Size = new Size(140, 32);
+        btnGecmisiKaydet.TabIndex = 11;
+        btnGecmisiKaydet.Text = "Geçmişi Kaydet";
+        btnGecmisiKaydet.UseVisualStyleBackColor = true;
+        btnGecmisiKaydet.Click += btnGecmisiKaydet_Click;
+
+        // btnGecmisiTemizle
+        btnGecmisiTemizle.Location = new Point(778, 592);
+        btnGecmisiTemizle.Name = "btnGecmisiTemizle";
+        btnGecmisiTemizle.Size = new Size(110, 32);
+        btnGecmisiTemizle.TabIndex = 12;
+        btnGecmisiTemizle.Text = "Temizle";
+        btnGecmisiTemizle.UseVisualStyleBackColor = true;
+        btnGecmisiTemizle.Click += btnGecmisiTemizle_Click;
+
+        // dlgGecmisKaydet
+        dlgGecmisKaydet.DefaultExt = "json";
+        dlgGecmisKaydet.FileName = "ceviri-gecmisi";
+        dlgGecmisKaydet.Filter = "JSON dosyası (*.json)|*.json|Metin dosyası (*.txt)|*.txt";
+        dlgGecmisKaydet.Title = "Çeviri geçmişini kaydet";
+
         // stsDurum
         stsDurum.Items.AddRange(new ToolStripItem[] { lblDurum });
         stsDurum.Name = "stsDurum";
@@ -146,6 +216,10 @@ partial class AnaForm
         Controls.Add(txtSonuc);
         Controls.Add(btnCevir);
         Controls.Add(prgIstek);
+        Controls.Add(lblGecmis);
+        Controls.Add(lvGecmis);
+        Controls.Add(btnGecmisiKaydet);
+        Controls.Add(btnGecmisiTemizle);
         Controls.Add(stsDurum);
         Font = new Font("Segoe UI", 9.75F);
         FormBorderStyle = FormBorderStyle.FixedSingle;

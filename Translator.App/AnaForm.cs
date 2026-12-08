@@ -7,6 +7,7 @@ namespace Translator.App;
 public partial class AnaForm : Form
 {
     private readonly CeviriServisi _ceviriServisi;
+    private readonly GecmisServisi _gecmisServisi;
     private CancellationTokenSource? _iptalKaynagi;
 
     /// <summary>Formu oluşturur ve dil listelerini doldurur.</summary>
@@ -14,7 +15,9 @@ public partial class AnaForm : Form
     {
         InitializeComponent();
         _ceviriServisi = new CeviriServisi();
+        _gecmisServisi = new GecmisServisi();
         DilleriDoldur();
+        GecmisButonlariniGuncelle();
     }
 
     /// <summary>Şu anda bir çeviri isteğinin sürüp sürmediği.</summary>
@@ -51,6 +54,7 @@ public partial class AnaForm : Form
         {
             CeviriSonucu sonuc = await _ceviriServisi.CevirAsync(txtKaynakMetin.Text, kaynak!, hedef!, _iptalKaynagi.Token);
             txtSonuc.Text = sonuc.CevrilmisMetin;
+            GecmiseEkle(GecmisKaydi.SonuctanOlustur(sonuc));
             lblDurum.Text = $"Çeviri tamamlandı ({sonuc.KaynakDil.Ad} → {sonuc.HedefDil.Ad}).";
             return true;
         }
@@ -76,6 +80,59 @@ public partial class AnaForm : Form
             _iptalKaynagi = null;
             if (!IsDisposed) IstekDurumunuAyarla(false);
         }
+    }
+
+    /// <summary>Kaydı geçmiş servisine ve listenin en üstüne ekler.</summary>
+    private void GecmiseEkle(GecmisKaydi kayit)
+    {
+        _gecmisServisi.Ekle(kayit);
+        var oge = new ListViewItem(kayit.Zaman.ToString("HH:mm:ss")) { Tag = kayit };
+        oge.SubItems.Add(kayit.DilYonu);
+        oge.SubItems.Add(kayit.KaynakMetin);
+        oge.SubItems.Add(kayit.CevrilmisMetin);
+        lvGecmis.Items.Insert(0, oge);
+        GecmisButonlariniGuncelle();
+    }
+
+    /// <summary>Geçmiş boşken Kaydet/Temizle butonlarını devre dışı bırakır.</summary>
+    private void GecmisButonlariniGuncelle()
+    {
+        bool dolu = _gecmisServisi.KayitSayisi > 0;
+        btnGecmisiKaydet.Enabled = dolu;
+        btnGecmisiTemizle.Enabled = dolu;
+    }
+
+    /// <summary>Çift tıklanan geçmiş kaydını dilleri ve metinleriyle forma geri yükler.</summary>
+    private void lvGecmis_DoubleClick(object? sender, EventArgs e)
+    {
+        if (lvGecmis.SelectedItems.Count == 0 || lvGecmis.SelectedItems[0].Tag is not GecmisKaydi kayit) return;
+        cmbKaynakDil.SelectedItem = Dil.KoddanBul(kayit.KaynakDilKodu);
+        cmbHedefDil.SelectedItem = Dil.KoddanBul(kayit.HedefDilKodu);
+        txtKaynakMetin.Text = kayit.KaynakMetin;
+        txtSonuc.Text = kayit.CevrilmisMetin;
+        lblDurum.Text = "Geçmişteki çeviri yüklendi.";
+    }
+
+    private void btnGecmisiKaydet_Click(object? sender, EventArgs e)
+    {
+        if (dlgGecmisKaydet.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            _gecmisServisi.DosyayaKaydet(dlgGecmisKaydet.FileName);
+            lblDurum.Text = $"Geçmiş kaydedildi: {dlgGecmisKaydet.FileName}";
+        }
+        catch (GecmisException ex)
+        {
+            lblDurum.Text = "Hata: " + ex.Message;
+        }
+    }
+
+    private void btnGecmisiTemizle_Click(object? sender, EventArgs e)
+    {
+        _gecmisServisi.Temizle();
+        lvGecmis.Items.Clear();
+        GecmisButonlariniGuncelle();
+        lblDurum.Text = "Geçmiş temizlendi.";
     }
 
     /// <summary>İstek sürerken butonu kilitler ve ilerleme çubuğunu gösterir.</summary>

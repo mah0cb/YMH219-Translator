@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Translator.Core.Models;
 
 /// <summary>Çeviri geçmişindeki tek bir kaydı temsil eder.</summary>
@@ -39,5 +41,6 @@ public sealed class GecmisKaydi
     public string CevrilmisMetin => _cevrilmisMetin;
 
     /// <summary>"tr → en" biçiminde dil yönü.</summary>
+    [JsonIgnore]
     public string DilYonu => $"{_kaynakDilKodu} → {_hedefDilKodu}";
 }
