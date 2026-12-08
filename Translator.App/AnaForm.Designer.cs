@@ -1,0 +1,161 @@
+#nullable enable
+
+namespace Translator.App;
+
+partial class AnaForm
+{
+    private System.ComponentModel.IContainer? components = null;
+
+    private Label lblKaynakDil = null!;
+    private ComboBox cmbKaynakDil = null!;
+    private Label lblHedefDil = null!;
+    private ComboBox cmbHedefDil = null!;
+    private Label lblKaynakMetin = null!;
+    private TextBox txtKaynakMetin = null!;
+    private Label lblSonuc = null!;
+    private TextBox txtSonuc = null!;
+    private Button btnCevir = null!;
+    private ProgressBar prgIstek = null!;
+    private StatusStrip stsDurum = null!;
+    private ToolStripStatusLabel lblDurum = null!;
+
+    /// <summary>Kullanılan kaynakları serbest bırakır.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && components != null)
+        {
+            components.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    /// <summary>Form kontrollerini oluşturur ve yerleştirir.</summary>
+    private void InitializeComponent()
+    {
+        lblKaynakDil = new Label();
+        cmbKaynakDil = new ComboBox();
+        lblHedefDil = new Label();
+        cmbHedefDil = new ComboBox();
+        lblKaynakMetin = new Label();
+        txtKaynakMetin = new TextBox();
+        lblSonuc = new Label();
+        txtSonuc = new TextBox();
+        btnCevir = new Button();
+        prgIstek = new ProgressBar();
+        stsDurum = new StatusStrip();
+        lblDurum = new ToolStripStatusLabel();
+        stsDurum.SuspendLayout();
+        SuspendLayout();
+
+        // lblKaynakDil
+        lblKaynakDil.AutoSize = true;
+        lblKaynakDil.Location = new Point(12, 14);
+        lblKaynakDil.Name = "lblKaynakDil";
+        lblKaynakDil.Text = "Kaynak dil:";
+
+        // cmbKaynakDil
+        cmbKaynakDil.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbKaynakDil.Location = new Point(12, 36);
+        cmbKaynakDil.Name = "cmbKaynakDil";
+        cmbKaynakDil.Size = new Size(420, 25);
+        cmbKaynakDil.TabIndex = 0;
+
+        // lblHedefDil
+        lblHedefDil.AutoSize = true;
+        lblHedefDil.Location = new Point(468, 14);
+        lblHedefDil.Name = "lblHedefDil";
+        lblHedefDil.Text = "Hedef dil:";
+
+        // cmbHedefDil
+        cmbHedefDil.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbHedefDil.Location = new Point(468, 36);
+        cmbHedefDil.Name = "cmbHedefDil";
+        cmbHedefDil.Size = new Size(420, 25);
+        cmbHedefDil.TabIndex = 2;
+
+        // lblKaynakMetin
+        lblKaynakMetin.AutoSize = true;
+        lblKaynakMetin.Location = new Point(12, 74);
+        lblKaynakMetin.Name = "lblKaynakMetin";
+        lblKaynakMetin.Text = "Çevrilecek metin:";
+
+        // txtKaynakMetin
+        txtKaynakMetin.Location = new Point(12, 96);
+        txtKaynakMetin.Multiline = true;
+        txtKaynakMetin.Name = "txtKaynakMetin";
+        txtKaynakMetin.ScrollBars = ScrollBars.Vertical;
+        txtKaynakMetin.Size = new Size(420, 150);
+        txtKaynakMetin.TabIndex = 3;
+
+        // lblSonuc
+        lblSonuc.AutoSize = true;
+        lblSonuc.Location = new Point(468, 74);
+        lblSonuc.Name = "lblSonuc";
+        lblSonuc.Text = "Çeviri:";
+
+        // txtSonuc
+        txtSonuc.BackColor = SystemColors.Window;
+        txtSonuc.Location = new Point(468, 96);
+        txtSonuc.Multiline = true;
+        txtSonuc.Name = "txtSonuc";
+        txtSonuc.ReadOnly = true;
+        txtSonuc.ScrollBars = ScrollBars.Vertical;
+        txtSonuc.Size = new Size(420, 150);
+        txtSonuc.TabIndex = 6;
+
+        // btnCevir
+        btnCevir.Location = new Point(12, 276);
+        btnCevir.Name = "btnCevir";
+        btnCevir.Size = new Size(120, 34);
+        btnCevir.TabIndex = 4;
+        btnCevir.Text = "Çevir";
+        btnCevir.UseVisualStyleBackColor = true;
+        btnCevir.Click += btnCevir_Click;
+
+        // prgIstek
+        prgIstek.Location = new Point(144, 284);
+        prgIstek.MarqueeAnimationSpeed = 30;
+        prgIstek.Name = "prgIstek";
+        prgIstek.Size = new Size(200, 18);
+        prgIstek.Style = ProgressBarStyle.Marquee;
+        prgIstek.Visible = false;
+
+        // stsDurum
+        stsDurum.Items.AddRange(new ToolStripItem[] { lblDurum });
+        stsDurum.Name = "stsDurum";
+        stsDurum.SizingGrip = false;
+
+        // lblDurum
+        lblDurum.Name = "lblDurum";
+        lblDurum.Spring = true;
+        lblDurum.TextAlign = ContentAlignment.MiddleLeft;
+        lblDurum.Text = "Hazır.";
+
+        // AnaForm
+        AcceptButton = null;
+        AutoScaleDimensions = new SizeF(7F, 17F);
+        AutoScaleMode = AutoScaleMode.Font;
+        ClientSize = new Size(900, 660);
+        Controls.Add(lblKaynakDil);
+        Controls.Add(cmbKaynakDil);
+        Controls.Add(lblHedefDil);
+        Controls.Add(cmbHedefDil);
+        Controls.Add(lblKaynakMetin);
+        Controls.Add(txtKaynakMetin);
+        Controls.Add(lblSonuc);
+        Controls.Add(txtSonuc);
+        Controls.Add(btnCevir);
+        Controls.Add(prgIstek);
+        Controls.Add(stsDurum);
+        Font = new Font("Segoe UI", 9.75F);
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        MaximizeBox = false;
+        Name = "AnaForm";
+        StartPosition = FormStartPosition.CenterScreen;
+        Text = "YMH219 Çevirmen — MyMemory";
+        stsDurum.ResumeLayout(false);
+        stsDurum.PerformLayout();
+        ResumeLayout(false);
+        PerformLayout();
+    }
+}
