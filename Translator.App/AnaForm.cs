@@ -21,10 +21,15 @@ public partial class AnaForm : Form
         _sesliOkumaServisi = new SesliOkumaServisi();
         DilleriDoldur();
         GecmisButonlariniGuncelle();
+        SonucButonlariniGuncelle();
+        BaytSayaciniGuncelle();
     }
 
     /// <summary>Şu anda bir çeviri isteğinin sürüp sürmediği.</summary>
     public bool IstekSuruyor => _iptalKaynagi != null;
+
+    /// <summary>Sonuç kutusu değişince ilgili butonları günceller.</summary>
+    private void txtSonuc_TextChanged(object? sender, EventArgs e) => SonucButonlariniGuncelle();
 
     /// <summary>Hazır dil listesini iki ComboBox'a yükler (varsayılan: Türkçe → İngilizce).</summary>
     private void DilleriDoldur()
@@ -51,6 +56,7 @@ public partial class AnaForm : Form
         var kaynak = cmbKaynakDil.SelectedItem as Dil;
         var hedef = cmbHedefDil.SelectedItem as Dil;
 
+        HatayiTemizle();
         _iptalKaynagi = new CancellationTokenSource();
         IstekDurumunuAyarla(true);
         try
@@ -63,7 +69,8 @@ public partial class AnaForm : Form
         }
         catch (CeviriException ex)
         {
-            lblDurum.Text = "Hata: " + ex.Message;
+            txtSonuc.Clear();
+            HataGoster(ex.Message);
             return false;
         }
         catch (OperationCanceledException)
@@ -74,7 +81,8 @@ public partial class AnaForm : Form
         catch (Exception ex)
         {
             // Beklenmeyen bir hatada bile uygulama kapanmaz.
-            lblDurum.Text = "Beklenmeyen hata: " + ex.Message;
+            txtSonuc.Clear();
+            HataGoster("Beklenmeyen bir hata oluştu: " + ex.Message);
             return false;
         }
         finally
@@ -109,6 +117,7 @@ public partial class AnaForm : Form
     private void lvGecmis_DoubleClick(object? sender, EventArgs e)
     {
         if (lvGecmis.SelectedItems.Count == 0 || lvGecmis.SelectedItems[0].Tag is not GecmisKaydi kayit) return;
+        HatayiTemizle();
         cmbKaynakDil.SelectedItem = Dil.KoddanBul(kayit.KaynakDilKodu);
         cmbHedefDil.SelectedItem = Dil.KoddanBul(kayit.HedefDilKodu);
         txtKaynakMetin.Text = kayit.KaynakMetin;
@@ -122,11 +131,12 @@ public partial class AnaForm : Form
         try
         {
             _gecmisServisi.DosyayaKaydet(dlgGecmisKaydet.FileName);
+            HatayiTemizle();
             lblDurum.Text = $"Geçmiş kaydedildi: {dlgGecmisKaydet.FileName}";
         }
         catch (GecmisException ex)
         {
-            lblDurum.Text = "Hata: " + ex.Message;
+            HataGoster(ex.Message);
         }
     }
 
@@ -163,11 +173,12 @@ public partial class AnaForm : Form
         try
         {
             Clipboard.SetText(txtSonuc.Text);
+            HatayiTemizle();
             lblDurum.Text = "Çeviri panoya kopyalandı.";
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
-            lblDurum.Text = "Pano şu anda kullanılamıyor, lütfen tekrar deneyin.";
+            HataGoster("Pano şu anda kullanılamıyor, lütfen tekrar deneyin.");
         }
     }
 
@@ -187,7 +198,52 @@ public partial class AnaForm : Form
         }
         catch (InvalidOperationException ex)
         {
-            lblDurum.Text = ex.Message;
+            HataGoster(ex.Message);
+        }
+    }
+
+    /// <summary>Hata mesajını formdaki kırmızı etikette ve durum çubuğunda gösterir (MessageBox kullanılmaz).</summary>
+    private void HataGoster(string mesaj)
+    {
+        lblHata.Text = "⚠ " + mesaj;
+        lblHata.Visible = true;
+        lblDurum.Text = "Hata: " + mesaj;
+        lblDurum.ForeColor = Color.FromArgb(192, 0, 0);
+    }
+
+    /// <summary>Kırmızı hata etiketini gizler.</summary>
+    private void HatayiTemizle()
+    {
+        lblHata.Visible = false;
+        lblHata.Text = string.Empty;
+        lblDurum.ForeColor = SystemColors.ControlText;
+    }
+
+    /// <summary>Sonuç boşken Kopyala ve Sesli Oku butonlarını devre dışı bırakır.</summary>
+    private void SonucButonlariniGuncelle()
+    {
+        bool dolu = txtSonuc.TextLength > 0;
+        btnKopyala.Enabled = dolu;
+        btnSesliOku.Enabled = dolu;
+    }
+
+    /// <summary>Kaynak metnin UTF-8 bayt sayısını gösterir; sınır aşılırsa kırmızıya döner.</summary>
+    private void BaytSayaciniGuncelle()
+    {
+        int bayt = System.Text.Encoding.UTF8.GetByteCount(txtKaynakMetin.Text.Trim());
+        lblKarakterSayaci.Text = $"{bayt} / {CeviriServisi.MaksimumBayt} bayt";
+        lblKarakterSayaci.ForeColor = bayt > CeviriServisi.MaksimumBayt ? Color.FromArgb(192, 0, 0) : SystemColors.GrayText;
+    }
+
+    private void txtKaynakMetin_TextChanged(object? sender, EventArgs e) => BaytSayaciniGuncelle();
+
+    /// <summary>Ctrl+Enter kısayolu ile çeviri başlatır.</summary>
+    private async void txtKaynakMetin_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Control && e.KeyCode == Keys.Enter)
+        {
+            e.SuppressKeyPress = true;
+            await CeviriYapAsync();
         }
     }
 

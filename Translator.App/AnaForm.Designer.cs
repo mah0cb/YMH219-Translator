@@ -13,6 +13,7 @@ partial class AnaForm
     private ComboBox cmbHedefDil = null!;
     private Label lblKaynakMetin = null!;
     private TextBox txtKaynakMetin = null!;
+    private Label lblKarakterSayaci = null!;
     private Label lblSonuc = null!;
     private TextBox txtSonuc = null!;
     private Button btnCevir = null!;
@@ -20,6 +21,7 @@ partial class AnaForm
     private Button btnKopyala = null!;
     private Button btnSesliOku = null!;
     private ToolTip ttIpucu = null!;
+    private Label lblHata = null!;
     private Label lblGecmis = null!;
     private ListView lvGecmis = null!;
     private ColumnHeader colZaman = null!;
@@ -53,6 +55,7 @@ partial class AnaForm
         cmbHedefDil = new ComboBox();
         lblKaynakMetin = new Label();
         txtKaynakMetin = new TextBox();
+        lblKarakterSayaci = new Label();
         lblSonuc = new Label();
         txtSonuc = new TextBox();
         btnCevir = new Button();
@@ -60,6 +63,7 @@ partial class AnaForm
         btnKopyala = new Button();
         btnSesliOku = new Button();
         ttIpucu = new ToolTip(components);
+        lblHata = new Label();
         lblGecmis = new Label();
         lvGecmis = new ListView();
         colZaman = new ColumnHeader();
@@ -124,6 +128,17 @@ partial class AnaForm
         txtKaynakMetin.ScrollBars = ScrollBars.Vertical;
         txtKaynakMetin.Size = new Size(420, 150);
         txtKaynakMetin.TabIndex = 3;
+        txtKaynakMetin.TextChanged += txtKaynakMetin_TextChanged;
+        txtKaynakMetin.KeyDown += txtKaynakMetin_KeyDown;
+        ttIpucu.SetToolTip(txtKaynakMetin, "Ctrl+Enter ile çevirebilirsiniz.");
+
+        // lblKarakterSayaci
+        lblKarakterSayaci.ForeColor = SystemColors.GrayText;
+        lblKarakterSayaci.Location = new Point(232, 250);
+        lblKarakterSayaci.Name = "lblKarakterSayaci";
+        lblKarakterSayaci.Size = new Size(200, 20);
+        lblKarakterSayaci.Text = "0 / 500 bayt";
+        lblKarakterSayaci.TextAlign = ContentAlignment.MiddleRight;
 
         // lblSonuc
         lblSonuc.AutoSize = true;
@@ -140,6 +155,7 @@ partial class AnaForm
         txtSonuc.ScrollBars = ScrollBars.Vertical;
         txtSonuc.Size = new Size(420, 150);
         txtSonuc.TabIndex = 6;
+        txtSonuc.TextChanged += txtSonuc_TextChanged;
 
         // btnCevir
         btnCevir.Location = new Point(12, 276);
@@ -157,6 +173,18 @@ partial class AnaForm
         prgIstek.Size = new Size(200, 18);
         prgIstek.Style = ProgressBarStyle.Marquee;
         prgIstek.Visible = false;
+
+        // lblHata
+        lblHata.BackColor = Color.FromArgb(255, 235, 235);
+        lblHata.BorderStyle = BorderStyle.FixedSingle;
+        lblHata.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+        lblHata.ForeColor = Color.FromArgb(192, 0, 0);
+        lblHata.Location = new Point(12, 320);
+        lblHata.Name = "lblHata";
+        lblHata.Padding = new Padding(6, 0, 6, 0);
+        lblHata.Size = new Size(876, 44);
+        lblHata.TextAlign = ContentAlignment.MiddleLeft;
+        lblHata.Visible = false;
 
         // lblGecmis
         lblGecmis.AutoSize = true;
@@ -240,7 +268,6 @@ partial class AnaForm
         lblDurum.Text = "Hazır.";
 
         // AnaForm
-        AcceptButton = null;
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(900, 660);
@@ -251,12 +278,14 @@ partial class AnaForm
         Controls.Add(cmbHedefDil);
         Controls.Add(lblKaynakMetin);
         Controls.Add(txtKaynakMetin);
+        Controls.Add(lblKarakterSayaci);
         Controls.Add(lblSonuc);
         Controls.Add(txtSonuc);
         Controls.Add(btnCevir);
         Controls.Add(prgIstek);
         Controls.Add(btnKopyala);
         Controls.Add(btnSesliOku);
+        Controls.Add(lblHata);
         Controls.Add(lblGecmis);
         Controls.Add(lvGecmis);
         Controls.Add(btnGecmisiKaydet);
