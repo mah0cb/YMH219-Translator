@@ -8,6 +8,7 @@ partial class AnaForm
 
     private Label lblKaynakDil = null!;
     private ComboBox cmbKaynakDil = null!;
+    private Button btnDilDegistir = null!;
     private Label lblHedefDil = null!;
     private ComboBox cmbHedefDil = null!;
     private Label lblKaynakMetin = null!;
@@ -16,6 +17,9 @@ partial class AnaForm
     private TextBox txtSonuc = null!;
     private Button btnCevir = null!;
     private ProgressBar prgIstek = null!;
+    private Button btnKopyala = null!;
+    private Button btnSesliOku = null!;
+    private ToolTip ttIpucu = null!;
     private Label lblGecmis = null!;
     private ListView lvGecmis = null!;
     private ColumnHeader colZaman = null!;
@@ -43,6 +47,8 @@ partial class AnaForm
     {
         lblKaynakDil = new Label();
         cmbKaynakDil = new ComboBox();
+        components = new System.ComponentModel.Container();
+        btnDilDegistir = new Button();
         lblHedefDil = new Label();
         cmbHedefDil = new ComboBox();
         lblKaynakMetin = new Label();
@@ -51,6 +57,9 @@ partial class AnaForm
         txtSonuc = new TextBox();
         btnCevir = new Button();
         prgIstek = new ProgressBar();
+        btnKopyala = new Button();
+        btnSesliOku = new Button();
+        ttIpucu = new ToolTip(components);
         lblGecmis = new Label();
         lvGecmis = new ListView();
         colZaman = new ColumnHeader();
@@ -77,6 +86,17 @@ partial class AnaForm
         cmbKaynakDil.Name = "cmbKaynakDil";
         cmbKaynakDil.Size = new Size(420, 25);
         cmbKaynakDil.TabIndex = 0;
+
+        // btnDilDegistir
+        btnDilDegistir.Font = new Font("Segoe UI Symbol", 12F, FontStyle.Bold);
+        btnDilDegistir.Location = new Point(436, 33);
+        btnDilDegistir.Name = "btnDilDegistir";
+        btnDilDegistir.Size = new Size(28, 30);
+        btnDilDegistir.TabIndex = 1;
+        btnDilDegistir.Text = "⇄";
+        btnDilDegistir.UseVisualStyleBackColor = true;
+        btnDilDegistir.Click += btnDilDegistir_Click;
+        ttIpucu.SetToolTip(btnDilDegistir, "Dilleri değiştir");
 
         // lblHedefDil
         lblHedefDil.AutoSize = true;
@@ -190,6 +210,24 @@ partial class AnaForm
         dlgGecmisKaydet.Filter = "JSON dosyası (*.json)|*.json|Metin dosyası (*.txt)|*.txt";
         dlgGecmisKaydet.Title = "Çeviri geçmişini kaydet";
 
+        // btnKopyala
+        btnKopyala.Location = new Point(668, 276);
+        btnKopyala.Name = "btnKopyala";
+        btnKopyala.Size = new Size(105, 34);
+        btnKopyala.TabIndex = 7;
+        btnKopyala.Text = "Kopyala";
+        btnKopyala.UseVisualStyleBackColor = true;
+        btnKopyala.Click += btnKopyala_Click;
+
+        // btnSesliOku
+        btnSesliOku.Location = new Point(783, 276);
+        btnSesliOku.Name = "btnSesliOku";
+        btnSesliOku.Size = new Size(105, 34);
+        btnSesliOku.TabIndex = 8;
+        btnSesliOku.Text = "Sesli Oku";
+        btnSesliOku.UseVisualStyleBackColor = true;
+        btnSesliOku.Click += btnSesliOku_Click;
+
         // stsDurum
         stsDurum.Items.AddRange(new ToolStripItem[] { lblDurum });
         stsDurum.Name = "stsDurum";
@@ -208,6 +246,7 @@ partial class AnaForm
         ClientSize = new Size(900, 660);
         Controls.Add(lblKaynakDil);
         Controls.Add(cmbKaynakDil);
+        Controls.Add(btnDilDegistir);
         Controls.Add(lblHedefDil);
         Controls.Add(cmbHedefDil);
         Controls.Add(lblKaynakMetin);
@@ -216,6 +255,8 @@ partial class AnaForm
         Controls.Add(txtSonuc);
         Controls.Add(btnCevir);
         Controls.Add(prgIstek);
+        Controls.Add(btnKopyala);
+        Controls.Add(btnSesliOku);
         Controls.Add(lblGecmis);
         Controls.Add(lvGecmis);
         Controls.Add(btnGecmisiKaydet);

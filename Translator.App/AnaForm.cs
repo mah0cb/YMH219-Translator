@@ -1,3 +1,4 @@
+using Translator.App.Services;
 using Translator.Core.Models;
 using Translator.Core.Services;
 
@@ -8,6 +9,7 @@ public partial class AnaForm : Form
 {
     private readonly CeviriServisi _ceviriServisi;
     private readonly GecmisServisi _gecmisServisi;
+    private readonly SesliOkumaServisi _sesliOkumaServisi;
     private CancellationTokenSource? _iptalKaynagi;
 
     /// <summary>Formu oluşturur ve dil listelerini doldurur.</summary>
@@ -16,6 +18,7 @@ public partial class AnaForm : Form
         InitializeComponent();
         _ceviriServisi = new CeviriServisi();
         _gecmisServisi = new GecmisServisi();
+        _sesliOkumaServisi = new SesliOkumaServisi();
         DilleriDoldur();
         GecmisButonlariniGuncelle();
     }
@@ -135,6 +138,59 @@ public partial class AnaForm : Form
         lblDurum.Text = "Geçmiş temizlendi.";
     }
 
+    /// <summary>Kaynak ve hedef dili (varsa metinleri de) yer değiştirir.</summary>
+    private void btnDilDegistir_Click(object? sender, EventArgs e)
+    {
+        object? eskiKaynak = cmbKaynakDil.SelectedItem;
+        cmbKaynakDil.SelectedItem = cmbHedefDil.SelectedItem;
+        cmbHedefDil.SelectedItem = eskiKaynak;
+
+        if (txtSonuc.TextLength > 0)
+        {
+            (txtKaynakMetin.Text, txtSonuc.Text) = (txtSonuc.Text, txtKaynakMetin.Text);
+        }
+        lblDurum.Text = "Diller değiştirildi.";
+    }
+
+    /// <summary>Çeviriyi panoya kopyalar.</summary>
+    private void btnKopyala_Click(object? sender, EventArgs e)
+    {
+        if (txtSonuc.TextLength == 0)
+        {
+            lblDurum.Text = "Kopyalanacak bir çeviri yok.";
+            return;
+        }
+        try
+        {
+            Clipboard.SetText(txtSonuc.Text);
+            lblDurum.Text = "Çeviri panoya kopyalandı.";
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            lblDurum.Text = "Pano şu anda kullanılamıyor, lütfen tekrar deneyin.";
+        }
+    }
+
+    /// <summary>Çeviriyi hedef dile uygun sesle okur; okuma sürüyorsa durdurur.</summary>
+    private void btnSesliOku_Click(object? sender, EventArgs e)
+    {
+        if (_sesliOkumaServisi.OkuyorMu)
+        {
+            _sesliOkumaServisi.Durdur();
+            lblDurum.Text = "Sesli okuma durduruldu.";
+            return;
+        }
+        string dilKodu = (cmbHedefDil.SelectedItem as Dil)?.Kod ?? "en";
+        try
+        {
+            lblDurum.Text = _sesliOkumaServisi.Oku(txtSonuc.Text, dilKodu);
+        }
+        catch (InvalidOperationException ex)
+        {
+            lblDurum.Text = ex.Message;
+        }
+    }
+
     /// <summary>İstek sürerken butonu kilitler ve ilerleme çubuğunu gösterir.</summary>
     private void IstekDurumunuAyarla(bool suruyor)
     {
@@ -149,5 +205,12 @@ public partial class AnaForm : Form
     {
         _iptalKaynagi?.Cancel();
         base.OnFormClosing(e);
+    }
+
+    /// <summary>Form kapandıktan sonra konuşma motorunu serbest bırakır.</summary>
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _sesliOkumaServisi.Dispose();
+        base.OnFormClosed(e);
     }
 }

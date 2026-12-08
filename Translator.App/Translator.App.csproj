@@ -15,4 +15,8 @@
     <ProjectReference Include="..\Translator.Core\Translator.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="System.Speech" Version="10.0.15" />
+  </ItemGroup>
+
 </Project>
